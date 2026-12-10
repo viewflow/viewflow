@@ -2,8 +2,8 @@
 Changelog
 =========
 
-2.5.0
------
+2.5.0  2026-12-10
+-----------------
 
 - ``viewflow.contrib.import_export`` works with django-import-export 4: the
   import view passes ``formats`` and ``resources`` to ``ImportForm``, reads the

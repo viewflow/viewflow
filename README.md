@@ -181,6 +181,42 @@ modifications of Viewflow. You can find the commercial license terms in
 
 For older releases, see [CHANGELOG.rst](./CHANGELOG.rst).
 
+## 2.5.0 2026-12-10
+
+A security and maintenance release. Upgrading is recommended for everyone who
+uses workflow permissions.
+
+**Permissions**
+
+- A user can no longer start a process or claim a task of a flow they have no
+  view access to. Before, a node without `.Permission(...)` was open to any
+  logged-in user, so in a `WorkflowAppViewset` a user admitted by one flow could
+  start and execute another. Bulk assign/unassign accept only the tasks of the
+  viewset's own flows
+- Task cancel, undo, revive, unassign and reassign pass the process to
+  `Flow.has_manage_permission(user, obj)`, so per-process manage rules apply to
+  task actions
+- The process chart checks `Flow.has_view_permission(user, obj)` for the
+  process, like the detail page, and returns 404 for a missing process
+- Task URLs return 404 when the process id in the URL is not the task's process
+- Bulk delete checks `has_delete_permission(user, obj)` for every selected row
+- Autocomplete and dependent select requests of the update view check the
+  change permission for the object
+- The object detail card no longer shows a user model's `password` field
+
+**Changes**
+
+- `viewflow.jsonstore` moved to its own package,
+  [django-jsonstore](https://github.com/viewflow/jsonstore), now a dependency.
+  `from viewflow import jsonstore` keeps working with no code or data change
+- Subclassing a viewset no longer reorders its URL patterns, which moved a
+  `WorkflowAppViewset` subclass's landing page to a bulk-action URL
+- Tested with Django 6.1
+- The [Viewflow skill](skill/) for Claude replaces the custom GPT, which stopped
+  working on 11 December 2026. In Claude Code: `/plugin marketplace add
+  viewflow/viewflow`, then `/plugin install viewflow@viewflow`
+- Frontend dependencies updated to their latest within-major versions
+
 ## 2.4.0 2026-07-30
 
 The largest feature release of the 2.x line: complete BPMN 2.0 node coverage,
