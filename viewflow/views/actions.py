@@ -8,7 +8,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import router
+from django.db import router, transaction
 from django.db.models.deletion import Collector
 from django.http import HttpResponseRedirect
 from django.utils.decorators import method_decorator
@@ -104,16 +104,32 @@ class DeleteBulkActionView(BaseBulkActionView):
     template_name = "viewflow/views/delete_action.html"
     template_name_suffix = "_delete_action"
 
-    def has_delete_permission(self, request):
+    def has_delete_permission(self, request, obj=None):
         if self.viewset is not None:
-            return self.viewset.has_delete_permission(request.user)
+            return self.viewset.has_delete_permission(request.user, obj=obj)
         else:
-            return has_object_perm(request.user, "delete", self.model)
+            return has_object_perm(request.user, "delete", self.model, obj=obj)
+
+    def check_object_permissions(self, queryset):
+        """Refuse the whole action if any selected object is not deletable.
+
+        Applies the same per-object check as the single-object delete view.
+
+        Raises:
+            PermissionDenied: the user can't delete one of the selected objects.
+        """
+        for obj in queryset.iterator():
+            if not self.has_delete_permission(self.request, obj):
+                raise PermissionDenied
 
     def post(self, request, *args, **kwargs):
         if not self.has_delete_permission(request):
             raise PermissionDenied
         return super().post(request, *args, **kwargs)
+
+    def form_not_confirmed(self, form):
+        self.check_object_permissions(self.get_queryset())
+        return super().form_not_confirmed(form)
 
     def get_deleted_objects(self, query):
         collector = Collector(using=router.db_for_write(self.model))
@@ -133,7 +149,10 @@ class DeleteBulkActionView(BaseBulkActionView):
         return super(DeleteBulkActionView, self).get_context_data(**kwargs)
 
     def form_valid(self, form):
-        self.get_queryset().delete()
+        queryset = self.get_queryset()
+        with transaction.atomic():
+            self.check_object_permissions(queryset)
+            queryset.delete()
         self.message_user()
         return HttpResponseRedirect(self.get_success_url())
 

@@ -211,10 +211,16 @@ def get_object_data(obj: models.Model) -> Iterator[Tuple[models.Field, str, Any]
     object.
 
     """
+    # imported here, the module is loaded before the app registry is ready
+    from django.contrib.auth.base_user import AbstractBaseUser
+
     for field in obj._meta.fields:
         if isinstance(field, models.AutoField):
             continue
         elif field.auto_created:
+            continue
+        elif isinstance(obj, AbstractBaseUser) and field.name == "password":
+            # never display a password hash
             continue
         else:
             choice_display_attr = "get_{}_display".format(field.name)

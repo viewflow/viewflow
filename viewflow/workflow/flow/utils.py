@@ -23,7 +23,11 @@ def wrap_task_view(self, origin_view, permission=None):
             # is reachable by pk. Confirm it belongs to this flow, otherwise the
             # permission below would be evaluated against the URL's flow rather
             # than the task's own flow (cross-flow access).
-            if task.process.flow_class != self.flow_class:
+            # the lock is taken by the process_pk from the URL, it must be
+            # the process of the task
+            if task.process.flow_class != self.flow_class or str(
+                task.process_id
+            ) != str(process_pk):
                 raise Http404("No task matches the given query.")
             request.activation = self.activation_class(task)
 
@@ -76,7 +80,11 @@ def wrap_view(flow_task, origin_view):
 
         def call_with_activation():
             task = get_object_or_404(flow_task.flow_class.task_class, pk=task_pk)
-            if task.process.flow_class != flow_task.flow_class:
+            # the lock is taken by the process_pk from the URL, it must be
+            # the process of the task
+            if task.process.flow_class != flow_task.flow_class or str(
+                task.process_id
+            ) != str(process_pk):
                 raise Http404("No task matches the given query.")
             request.activation = flow_task.activation_class(task)
 

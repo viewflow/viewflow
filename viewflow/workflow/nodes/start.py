@@ -151,6 +151,10 @@ class Start(
         if task and task.status != STATUS.NEW:
             return False
 
+        # no access to the flow
+        if not self.flow_class.instance.has_view_permission(user):
+            return False
+
         from django.contrib.auth import get_user_model
 
         if self._owner:

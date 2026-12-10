@@ -73,7 +73,9 @@ def has_manage_permission(activation: "Activation", user: Any) -> bool:
     Returns:
         bool: True if the user has manage permission, False otherwise.
     """
-    return activation.flow_class.instance.has_manage_permission(user)
+    return activation.flow_class.instance.has_manage_permission(
+        user, activation.process
+    )
 
 
 def _can_cancel(activation: "Activation") -> bool:

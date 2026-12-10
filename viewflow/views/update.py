@@ -115,6 +115,13 @@ class UpdateModelView(
 
         return obj
 
+    def options(self, request, *args, **kwargs):
+        # The autocomplete / dependent select requests come as OPTIONS and
+        # build the form. Load the object first, as get() and post() do, so
+        # the change permission is checked and the form gets its instance.
+        self.object = self.get_object()
+        return super().options(request, *args, **kwargs)
+
     def get_template_names(self):
         """
         List of templates for the view.

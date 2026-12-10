@@ -230,7 +230,28 @@ class CancelProcessView(mixins.ProcessViewTemplateNames, generic.DetailView):
             return self.get(request, *args, **kwargs)
 
 
-class BulkUnassignTasksActionView(BaseBulkActionView):
+class FlowTasksQuerysetMixin:
+    """Limit a bulk task action to the tasks of the viewset's own flows.
+
+    The submitted pks are otherwise looked up in the shared Task table, so a
+    route of one flow would act on tasks of any other flow.
+    """
+
+    flow_class = None
+    flow_classes = None
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        flow_classes = self.flow_classes
+        if flow_classes is None and self.flow_class is not None:
+            flow_classes = [self.flow_class]
+        if flow_classes is not None:
+            queryset = queryset.filter(process__flow_class__in=flow_classes)
+            self.object_list = queryset
+        return queryset
+
+
+class BulkUnassignTasksActionView(FlowTasksQuerysetMixin, BaseBulkActionView):
     model = Task
     template_name = "viewflow/workflow/tasks_unassign.html"
     template_name_suffix = "s_unassign"
@@ -260,7 +281,7 @@ class BulkUnassignTasksActionView(BaseBulkActionView):
         )
 
 
-class BulkAssignTasksActionView(BaseBulkActionView):
+class BulkAssignTasksActionView(FlowTasksQuerysetMixin, BaseBulkActionView):
     model = Task
     template_name = "viewflow/workflow/tasks_assign.html"
     template_name_suffix = "s_assign"

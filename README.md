@@ -13,7 +13,7 @@ Build full-featured business applications in a few lines of code. Viewflow ships
 as one package with everything included. Each part works on its own, but they
 all work well together.
 
-GPT assisted with Viewflow documentation: [Viewflow Pair Programming Buddy][gpt]
+Using an AI coding assistant? Install the [Viewflow skill](skill/) for Claude, or point any assistant at [llms-full.txt](https://docs.viewflow.io/llms-full.txt).
 
 Viewflow comes in two versions:
 
@@ -308,5 +308,4 @@ full list.
 [py-versions]: https://img.shields.io/pypi/pyversions/django-viewflow.svg
 [requirements-svg]: https://requires.io/github/viewflow/viewflow/requirements.svg?branch=v2
 [requirements]: https://requires.io/github/viewflow/viewflow/requirements/?branch=v2
-[gpt]: https://chatgpt.com/g/g-8UHAnOpE3-viewflow-pair-programming
 [newsletter]: https://robustarush.substack.com/?utm_source=github&utm_medium=readme&utm_campaign=viewflow_oss

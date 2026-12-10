@@ -90,7 +90,9 @@ class NodeUndoMixin(metaclass=ViewsetMeta):
             )
 
     def can_undo(self, user, task):
-        return self.flow_class.instance.has_manage_permission(user)
+        return self.flow_class.instance.has_manage_permission(
+            user, task.process.coerced
+        )
 
 
 class NodeCancelMixin(metaclass=ViewsetMeta):
@@ -116,7 +118,9 @@ class NodeCancelMixin(metaclass=ViewsetMeta):
             )
 
     def can_cancel(self, user, task):
-        return self.flow_class.instance.has_manage_permission(user)
+        return self.flow_class.instance.has_manage_permission(
+            user, task.process.coerced
+        )
 
 
 class NodeReviveMixin(metaclass=ViewsetMeta):
@@ -142,4 +146,6 @@ class NodeReviveMixin(metaclass=ViewsetMeta):
             )
 
     def can_revive(self, user, task):
-        return self.flow_class.instance.has_manage_permission(user)
+        return self.flow_class.instance.has_manage_permission(
+            user, task.process.coerced
+        )

@@ -5,6 +5,15 @@ Changelog
 2.5.0
 -----
 
+- The Viewflow skill for Claude replaces the "Viewflow Pair Programming Buddy"
+  custom GPT, which stopped working on 11 December 2026. Install it in Claude
+  Code with ``/plugin marketplace add viewflow/viewflow`` and
+  ``/plugin install viewflow@viewflow``; see ``skill/README.md`` for the
+  Claude app and manual install. Other assistants can read
+  https://docs.viewflow.io/AGENTS.md and
+  https://docs.viewflow.io/llms-full.txt. The skill now covers django-fsm,
+  PRO-only features and the Python 3.10+ / Django 5.2+ requirement.
+
 - ``viewflow.jsonstore`` moved out into its own package,
   `django-jsonstore <https://github.com/viewflow/jsonstore>`_ (26.7.0), which
   is now a Viewflow dependency. The module stays as a re-export, so
@@ -24,6 +33,68 @@ Changelog
   app's landing page from the inbox to the ``queue/assign/`` bulk-action URL. A
   class's own paths still come first, so overriding which view answers the
   index URL keeps working.
+
+- Bulk delete now checks ``has_delete_permission(user, obj)`` for every
+  selected object, the same way the single-object delete view does. Before, the
+  ``action/delete/`` route checked the permission once without an object, so a
+  viewset override that forbids deleting particular rows was not applied to
+  bulk deletion. The whole action is refused with 403 if any selected object
+  fails the check. Reported by Liam Giannini.
+
+- Task cancel, undo, revive, unassign and reassign now pass the task's process
+  to ``Flow.has_manage_permission(user, obj)``, the same way the process cancel
+  view does. Before, these actions (and the matching activation transition
+  permissions) called the hook without an object, so a flow override that
+  limits managers to particular processes was not applied to task actions.
+  With an object-permission backend, a user holding the ``manage`` permission
+  for a single process can now manage its tasks too. Reported by Liam Giannini.
+
+- A user can no longer claim a task of a flow they have no access to.
+  ``flow.View.can_assign`` now requires ``Flow.has_view_permission(user,
+  process)``; before, a task without ``.Permission(...)`` was assignable by any
+  logged-in user, so in a ``WorkflowAppViewset`` a user admitted by one flow
+  could assign and then execute tasks of another. The bulk assign/unassign
+  actions are now limited to the tasks of the viewset's own flows, instead of
+  accepting any task primary key. Reported by Liam Giannini.
+
+- PRO: the import view of ``viewflow.contrib.import_export`` now requires
+  login and both the add and the change model permissions. Before, it had no
+  authorization check at all, so an anonymous request could import rows.
+  Override ``has_import_permission(user)`` on the viewset to change the rule.
+
+- PRO: the application-wide REST task list (``WorkflowRestViewset``,
+  ``task/``) returned every task in the database when called without the
+  ``task_list`` filter, including tasks of flows the user can't view. It is now
+  limited to the flows available for the user, and the application-wide task
+  and process lists require an authenticated user.
+
+- A user can no longer start a process of a flow they have no access to.
+  ``flow.Start.can_execute`` now requires ``Flow.has_view_permission(user)``;
+  before, a start node without ``.Permission(...)`` was available to any
+  logged-in user, so in a ``WorkflowAppViewset`` a user admitted by one flow
+  could start another.
+
+- The form autocomplete and dependent select requests (``OPTIONS``) of the
+  model update view now check the change permission for the object. Before, a
+  logged-in user without it could query the suggestions of an
+  ``AjaxModelSelect`` field through the update URL.
+
+- PRO: the ``viewflow.contrib.graphene`` schema now returns only the processes
+  and tasks of the flows the request user can view
+  (``Flow.has_view_permission``), and nothing for an anonymous request. Before,
+  every process and task was returned to anyone able to reach the endpoint.
+
+- Task URLs now return 404 when the process id in the URL is not the process
+  of the task. The process lock is taken by the id from the URL, so a
+  mismatched URL ran the task action under the lock of another process.
+
+- The process chart (``<process_pk>/chart/``) now passes the process to
+  ``Flow.has_view_permission(user, obj)``, same as the process detail page, and
+  returns 404 for a process that does not exist. PRO: the REST process detail
+  and task detail views do the same.
+
+- The object detail card no longer lists the ``password`` field of a user
+  model, so a detail view over users does not show password hashes.
 
 2.4.0  2026-07-30
 -----------------

@@ -1,0 +1,20 @@
+{
+  "name": "viewflow",
+  "description": "Claude Code plugins for building Django apps with Viewflow",
+  "owner": {
+    "name": "Viewflow",
+    "url": "https://viewflow.io"
+  },
+  "plugins": [
+    {
+      "name": "viewflow",
+      "source": "./skill",
+      "description": "Viewflow conventions for BPMN workflows, CRUD viewsets, django-fsm, jsonstore and forms, with links to the full docs",
+      "homepage": "https://docs.viewflow.io",
+      "repository": "https://github.com/viewflow/viewflow",
+      "license": "AGPL-3.0",
+      "keywords": ["django", "workflow", "bpmn", "fsm", "crud"],
+      "category": "development"
+    }
+  ]
+}

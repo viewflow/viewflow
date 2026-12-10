@@ -1,6 +1,7 @@
 from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import last_modified
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import generic
@@ -18,6 +19,19 @@ class FlowChartView(generic.View):
     def dispatch(self, request, *args, **kwargs):
         if not self.flow_class.instance.has_view_permission(request.user):
             raise PermissionDenied
+        if "process_pk" in kwargs:
+            # the chart shows task statuses of the process, same permission
+            # as for the process detail page
+            process = get_object_or_404(
+                self.flow_class.process_class._default_manager.filter(
+                    flow_class=self.flow_class
+                ),
+                pk=kwargs["process_pk"],
+            )
+            if not self.flow_class.instance.has_view_permission(
+                request.user, obj=process
+            ):
+                raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 
     @method_decorator(

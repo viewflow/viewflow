@@ -240,7 +240,11 @@ class View(
         if user is None or user.is_anonymous:
             return False
 
-        # available for everyone
+        # no access to the flow, the task is not listed in the user queue
+        if not self.flow_class.instance.has_view_permission(user, task.process.coerced):
+            return False
+
+        # available for everyone, who can access the flow
         if not task.owner_permission:
             return True
 
@@ -271,7 +275,9 @@ class View(
             return True
 
         # User have flow management permissions
-        return self.flow_class.instance.has_manage_permission(user)
+        return self.flow_class.instance.has_manage_permission(
+            user, task.process.coerced
+        )
 
 
 class ManualTask(View):

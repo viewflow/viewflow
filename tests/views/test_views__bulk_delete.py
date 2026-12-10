@@ -19,12 +19,26 @@ class ScopedUserViewset(DeleteViewMixin, ModelViewset):
         return User.objects.filter(is_staff=True)
 
 
+class ProtectedUserViewset(DeleteViewMixin, ModelViewset):
+    model = User
+    list_columns = ("username", "email")
+
+    def has_delete_permission(self, user, obj=None):
+        # object-specific rule: "protected-*" users can't be deleted, while
+        # they stay in the viewset queryset
+        if obj is not None and obj.username.startswith("protected-"):
+            return False
+        return super().has_delete_permission(user, obj=obj)
+
+
 viewset = UserViewset()
 scoped_viewset = ScopedUserViewset()
+protected_viewset = ProtectedUserViewset()
 
 urlpatterns = [
     path("users/", viewset.urls),
     path("scoped/", scoped_viewset.urls),
+    path("protected/", protected_viewset.urls),
 ]
 
 
@@ -77,3 +91,56 @@ class Test(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(User.objects.filter(pk=bob.pk).exists())
         self.assertFalse(User.objects.filter(pk=self.admin.pk).exists())
+
+    def test_single_delete_respects_object_permission(self):
+        protected = User.objects.create_user("protected-bob", "bob@example.com", "pwd")
+
+        response = self.client.post(f"/protected/{protected.pk}/delete/")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=protected.pk).exists())
+
+    def test_bulk_delete_respects_object_permission(self):
+        # the bulk route must apply the same per-object check as the
+        # single-object delete view, and refuse the whole action
+        protected = User.objects.create_user("protected-bob", "bob@example.com", "pwd")
+        alice = User.objects.create_user("alice", "alice@example.com", "pwd")
+        data = {"pk": [protected.pk, alice.pk], "action": "delete"}
+
+        # confirmation page
+        response = self.client.post("/protected/action/delete/", data)
+        self.assertEqual(response.status_code, 403)
+
+        # confirmed delete
+        response = self.client.post(
+            "/protected/action/delete/", {**data, "_confirm": "1"}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=protected.pk).exists())
+        self.assertTrue(User.objects.filter(pk=alice.pk).exists())
+
+    def test_bulk_delete_select_all_respects_object_permission(self):
+        protected = User.objects.create_user("protected-bob", "bob@example.com", "pwd")
+        count_before = User.objects.count()
+
+        response = self.client.post(
+            "/protected/action/delete/",
+            {"select_all": "on", "action": "delete", "_confirm": "1"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=protected.pk).exists())
+        self.assertEqual(User.objects.count(), count_before)
+
+    def test_bulk_delete_allowed_objects_still_deleted(self):
+        protected = User.objects.create_user("protected-bob", "bob@example.com", "pwd")
+        alice = User.objects.create_user("alice", "alice@example.com", "pwd")
+
+        response = self.client.post(
+            "/protected/action/delete/",
+            {"pk": [alice.pk], "action": "delete", "_confirm": "1"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(User.objects.filter(pk=alice.pk).exists())
+        self.assertTrue(User.objects.filter(pk=protected.pk).exists())
