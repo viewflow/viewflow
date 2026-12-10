@@ -8,16 +8,8 @@
     "workflow101-server": "tox -q python -- cookbook/workflow101/manage.py runserver  --nothreading"
   },
   "devDependencies": {
-    "@babel/eslint-parser": "^7.29.7",
-    "@babel/plugin-proposal-class-properties": "^7.18.6",
-    "@babel/preset-react": "^7.29.7",
-    "@web/dev-server": "^0.4.6",
     "babel-preset-solid": "^1.9.12",
     "classcat": "^5.0.5",
-    "eslint": "^8.57.1",
-    "eslint-config-google": "^0.14.0",
-    "eslint-plugin-babel": "^5.3.1",
-    "eslint-plugin-react": "^7.37.5",
     "js-cookie": "^3.0.8",
     "sass": "^1.101.0",
     "shepherd.js": "^11.2.0",
@@ -45,47 +37,5 @@
     "typescript": "^6.0.3",
     "vanilla-jsoneditor": "^3.12.0",
     "vis-network": "^9.1.13"
-  },
-  "eslintConfig": {
-    "extends": "google",
-    "parser": "@babel/eslint-parser",
-    "parserOptions": {
-      "classes": true,
-      "ecmaVersion": 12,
-      "sourceType": "module",
-      "requireConfigFile": false,
-      "babelOptions": {
-        "presets": [
-          "@babel/preset-react"
-        ]
-      }
-    },
-    "plugins": [
-      "babel",
-      "react",
-      "import"
-    ],
-    "settings": {
-      "import/parsers": {
-        "@typescript-eslint/parser": [
-          ".ts",
-          ".tsx"
-        ]
-      }
-    },
-    "rules": {
-      "react/jsx-uses-vars": 2,
-      "require-jsdoc": "off",
-      "max-len": [
-        "error",
-        120
-      ],
-      "no-undef": "error",
-      "no-invalid-this": 0,
-      "babel/no-invalid-this": 1
-    },
-    "env": {
-      "es6": true
-    }
   }
 }

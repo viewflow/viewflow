@@ -5,6 +5,24 @@ Changelog
 2.5.0
 -----
 
+- ``viewflow.contrib.import_export`` works with django-import-export 4: the
+  import view passes ``formats`` and ``resources`` to ``ImportForm``, reads the
+  ``format`` field and gives the request to ``get_import_resource_classes()``.
+  django-import-export 3 keeps working.
+
+- The ``dashboard`` extra now requires ``dash>=2.17`` instead of pinning
+  ``dash==2.0.0``. Tested with dash 4.5.
+
+- Update frontend dependencies to their latest within-major versions and drop
+  the unused eslint, babel and ``@web/dev-server`` tooling. This clears the npm
+  audit except a low-severity Turbo Frames advisory that only Turbo 8 fixes;
+  Viewflow doesn't use Turbo Frames.
+
+- Test and development requirements move to current releases: Django 6.1.4
+  (from 6.1b1), DRF 3.18.3 (the released fix replaces the git checkout),
+  pillow 13, django-allauth 65, django-import-export 4, dash 4 and others.
+  celery stays on 5.5 and redis-py on 5.2 while the test Redis is older than 6.
+
 - The Viewflow skill for Claude replaces the "Viewflow Pair Programming Buddy"
   custom GPT, which stopped working on 11 December 2026. Install it in Claude
   Code with ``/plugin marketplace add viewflow/viewflow`` and
