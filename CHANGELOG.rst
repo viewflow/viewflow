@@ -2,6 +2,16 @@
 Changelog
 =========
 
+2.5.2  2026-12-13
+-----------------
+
+- Fix form fields missing from every page in 2.5.0 and 2.5.1. An updated
+  frontend dependency (component-register 0.8.8) made browsers reject the
+  ``vf-field-*`` elements. It is pinned to the version used in 2.4.0.
+
+- Fix a JavaScript error on opening a multiple select with nothing selected;
+  the first item gets the focus now.
+
 2.5.1  2026-12-13
 -----------------
 

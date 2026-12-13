@@ -13,7 +13,7 @@
     "js-cookie": "^3.0.8",
     "sass": "^1.101.0",
     "shepherd.js": "^11.2.0",
-    "solid-element": "^1.8.0",
+    "solid-element": "1.8.0",
     "solid-js": "^1.9.13",
     "throttle-debounce": "^5.0.2",
     "vite": "^7.3.6",
@@ -37,5 +37,8 @@
     "typescript": "^6.0.3",
     "vanilla-jsoneditor": "^3.12.0",
     "vis-network": "^9.1.13"
+  },
+  "overrides": {
+    "component-register": "0.8.3"
   }
 }

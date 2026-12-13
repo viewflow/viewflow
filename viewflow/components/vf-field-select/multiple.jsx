@@ -49,6 +49,16 @@ class MDCSelectFoundation extends select.MDCSelectFoundation {
   handleMenuItemAction(index) {
     this.toggleSelectedIndex(index, /** closeMenu */ false);
   }
+
+  handleMenuOpened() {
+    // The base class expects a number, but the selection here is an array:
+    // `[] >= 0` is true, so opening an empty field focused items[[]] and threw.
+    if (this.adapter.getMenuItemValues().length === 0) {
+      return;
+    }
+    const selection = this.adapter.getSelectedIndex();
+    this.adapter.focusMenuItemAtIndex(Array.isArray(selection) && selection.length ? selection[0] : 0);
+  }
 }
 
 class MDCSelect extends select.MDCSelect {
