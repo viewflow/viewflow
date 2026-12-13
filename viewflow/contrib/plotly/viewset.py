@@ -58,6 +58,14 @@ class Dashboard(AppMenuMixin, Viewset):
     """
 
     @property
+    def component_suites_path(self):
+        return path(
+            "_dash-component-suites/<str:package_name>/<path:fingerprinted_path>",
+            views.component_suites_endpoint,
+            {"viewset": self},
+        )
+
+    @property
     def layout_path(self):
         return path("_dash-layout/", views.layout_endpoint, {"viewset": self})
 

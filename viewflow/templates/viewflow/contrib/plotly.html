@@ -1,9 +1,9 @@
-{% extends 'viewflow/base_page.html' %}{% load static %}
+{% extends 'viewflow/base_page.html' %}
 
 {% block js %}
   {{ block.super }}
   {% for url in dash_scripts_urls %}
-    <script src="{% static  url %}"></script>
+    <script src="{{ url }}"></script>
   {% endfor %}
 {% endblock js %}
 

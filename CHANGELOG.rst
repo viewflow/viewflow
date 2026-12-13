@@ -2,6 +2,16 @@
 Changelog
 =========
 
+2.5.1  2026-12-13
+-----------------
+
+- Fix ``viewflow.contrib.plotly`` dashboards with Dash 3 and 4, where the page
+  stayed on the loading indicator. The Dash scripts are now served from the
+  installed ``dash`` package by the dashboard itself instead of outdated copies
+  in Viewflow's static files, so they match any Dash version from 2.17. If you
+  override the ``js`` block of ``viewflow/contrib/plotly.html``, output the
+  ``dash_scripts_urls`` items as they are, without ``{% static %}``.
+
 2.5.0  2026-12-10
 -----------------
 

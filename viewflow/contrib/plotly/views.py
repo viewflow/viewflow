@@ -1,10 +1,15 @@
 import functools
 import json
+import mimetypes
+import pkgutil
 import re
+
+from dash.fingerprint import check_fingerprint
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
+from django.utils.cache import patch_cache_control
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import conditional_page, require_GET, require_POST
 from django.views.generic import TemplateView
 
 
@@ -29,33 +34,52 @@ def dash_view_permission_required(view_func):
     return wrapper
 
 
-def _extract_urls(data):
-    """
-    Given html string of <script src=""> tags, extracts list of static files stripping version info
-
-    >>> _extract_urls(
-    >>>     '<script src="/_dash-component-suites/dash/deps/polyfill@7.v2_0_0m1633432698.12.1.min.js"></script>\n<script src="/_dash-component-suites/dash/deps/react@16.v2_0_0m1633432698.14.0.min.js">'  # noqa
-    >>> )
-    /viewflow/js/contrib/dash/deps/polyfill@7.12.1.min.js
-    """
-    for url in re.findall('src="(.*)"', data):
-        _, url = url.split("/_dash-component-suites/")
-        start, end = url.rsplit(".v")
-        extention = end.split(".", 1)[1]
-        yield f"viewflow/js/contrib/{start}.{extention}"
-
-
 class DashboardView(TemplateView):
     template_name = "viewflow/contrib/plotly.html"
     viewset = None
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            dash_scripts_urls=_extract_urls(
-                self.viewset.dash_app._generate_scripts_html()
+            dash_scripts_urls=re.findall(
+                'src="(.*?)"', self.viewset.dash_app._generate_scripts_html()
             ),
             dash_config_html=self.viewset.dash_app._generate_config_html(),
         )
+
+
+@dash_view_permission_required
+@require_GET
+@conditional_page
+def component_suites_endpoint(request, viewset, package_name, fingerprinted_path):
+    """Serve JavaScript from the installed Dash and component packages.
+
+    The files always match the installed Dash version. Dash's own scripts build
+    these URLs too, to load async chunks and plotly.js on demand.
+    """
+    path, has_fingerprint = check_fingerprint(fingerprinted_path)
+
+    # Only files that the packages declare as resources are served. Dash fills
+    # the registry as it renders the script tags, and that could have happened
+    # in another worker process.
+    registered_paths = viewset.dash_app.registered_paths
+    if path not in registered_paths.get(package_name, ()):
+        viewset.dash_app._generate_scripts_html()
+    if path not in registered_paths.get(package_name, ()):
+        raise Http404
+
+    try:
+        content = pkgutil.get_data(package_name, path)
+    except FileNotFoundError:
+        # Some declared source maps are not shipped in the packages.
+        raise Http404
+
+    response = HttpResponse(
+        content,
+        content_type=mimetypes.guess_type(path)[0] or "application/octet-stream",
+    )
+    if has_fingerprint:
+        patch_cache_control(response, private=True, max_age=31536000, immutable=True)
+    return response
 
 
 @dash_view_permission_required
